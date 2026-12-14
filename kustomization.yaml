@@ -25,9 +25,3 @@ resources:
 - ingress.yaml
 - backup.yaml
 - gdo.yaml
-
-generators:
-- traefik-forward-auth.yaml
-- secrets.yaml
-- gcpServiceUser.yaml
-- gdo-config.yaml
