@@ -1,56 +1,81 @@
 #
-# Traefik Forward Auth Deployment
+# OAuth2 Proxy Deployment
 #
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: traefik-forward-auth
+  name: oauth2-proxy
   labels:
-    app: traefik-forward-auth
+    app: oauth2-proxy
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: traefik-forward-auth
+      app: oauth2-proxy
   strategy:
     type: Recreate
   template:
     metadata:
       labels:
-        app: traefik-forward-auth
+        app: oauth2-proxy
     spec:
       terminationGracePeriodSeconds: 60
       containers:
-      - image: thomseddon/traefik-forward-auth
-        name: traefik-forward-auth
+      - name: oauth2-proxy
+        image: quay.io/oauth2-proxy/oauth2-proxy
         ports:
-        - containerPort: 4181
+        - name: http
+          containerPort: 4180
           protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: http
+        readinessProbe:
+          httpGet:
+            path: /ping
+            port: http
+        args:
+        - --provider=google
+        - --http-address=0.0.0.0:4180
+        - --upstream=static://202
+        - --reverse-proxy=true
+        - --set-xauthrequest=true
+        - --skip-provider-button=true
+        - --silence-ping-logging=true
+        - --cookie-expire=168h
+        - --cookie-secure=true
+        - --redirect-url=https://teslamate.sindt.org/oauth2/callback
+        - --email-domain=sway.org
+        - --authenticated-emails-file=/etc/oauth2-proxy/authenticated-emails
+        - --trusted-proxy-ip=10.42.0.0/16
         env:
-        - name: WHITELIST
+        - name: OAUTH2_PROXY_CLIENT_ID
           valueFrom:
             secretKeyRef:
-              name: traefik-forward-auth-secrets
-              key: traefik-forward-auth-whitelist
-        - name: DOMAIN
-          value: "sway.org"
-        - name: PROVIDERS_GOOGLE_CLIENT_ID
+              name: oauth2-proxy
+              key: client-id
+        - name: OAUTH2_PROXY_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
-              name: traefik-forward-auth-secrets
-              key: traefik-forward-auth-google-client-id
-        - name: PROVIDERS_GOOGLE_CLIENT_SECRET
+              name: oauth2-proxy
+              key: client-secret
+        - name: OAUTH2_PROXY_COOKIE_SECRET
           valueFrom:
             secretKeyRef:
-              name: traefik-forward-auth-secrets 
-              key: traefik-forward-auth-google-client-secret
-        - name: SECRET
-          valueFrom:
-            secretKeyRef:
-              name: traefik-forward-auth-secrets 
-              key: traefik-forward-auth-secret
-        - name: LIFETIME
-          value: "604800"
+              name: oauth2-proxy
+              key: auth-secret 
+        volumeMounts:
+        - name: authenticated-emails
+          mountPath: /etc/oauth2-proxy
+          readOnly: true
+      volumes:
+      - name: authenticated-emails
+        secret:
+          secretName: authenticated-emails
+          items:
+          - key: authenticated-emails
+            path: authenticated-emails
 
 ---
 #
@@ -59,17 +84,17 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: traefik-forward-auth
+  name: oauth2-proxy
   labels:
-    app: traefik-forward-auth
+    app: oauth2-proxy
 spec:
   type: ClusterIP
   selector:
-    app: traefik-forward-auth
+    app: oauth2-proxy
   ports:
-  - name: auth-http
-    port: 4181
-    targetPort: 4181
+  - name: http
+    port: 4180
+    targetPort: http
 
 ---
 #
@@ -78,9 +103,11 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: teslamate-traefik-forward-auth
+  name: teslamate-oauth2-proxy
 spec:
   forwardAuth:
-    address: http://traefik-forward-auth.teslamate.svc.cluster.local:4181
+    address: http://oauth2-proxy.teslamate.svc.cluster.local:4180/
+    trustForwardHeader: true
     authResponseHeaders:
-      - X-Forwarded-User
+      - X-Auth-Request-User
+      - X-Auth-Request-Email
