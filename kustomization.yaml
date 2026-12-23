@@ -1,8 +1,8 @@
 images:
 - name: teslamate/teslamate
-  newTag: 4.5.0
+  newTag: 4.6.0
 - name: teslamate/grafana
-  newTag: 4.5.0
+  newTag: 4.6.0
 - name: brchri/tesla-geogdo
   newTag: 2.3.3
 - name: postgres
