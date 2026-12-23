@@ -6,7 +6,7 @@ metadata:
   annotations:
     kubernetes.io/ingress.class: traefik
     cert-manager.io/cluster-issuer: letsencrypt-prod
-    traefik.ingress.kubernetes.io/router.middlewares: teslamate-teslamate-traefik-forward-auth@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: teslamate-teslamate-oauth2-proxy@kubernetescrd
 spec:
   tls:
     - secretName: teslamate-sindt-org-tls
@@ -37,4 +37,28 @@ spec:
             name: whoami 
             port:
               number: 80 
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: oauth2-proxy
+  annotations:
+    kubernetes.io/ingress.class: traefik
+spec:
+  tls:
+    - secretName: teslamate-sindt-org-tls
+      hosts:
+        - teslamate.sindt.org
+  rules:
+  - host: teslamate.sindt.org
+    http:
+      paths:
+      - path: /oauth2
+        pathType: Prefix
+        backend:
+          service:
+            name: oauth2-proxy
+            port:
+              number: 4180
 

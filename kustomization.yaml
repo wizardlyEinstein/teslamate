@@ -7,8 +7,8 @@ images:
   newTag: 2.3.3
 - name: postgres
   newTag: 18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff 
-- name: thomseddon/traefik-forward-auth
-  newTag: 2.2.0
+- name: quay.io/oauth2-proxy/oauth2-proxy
+  newTag: v7.15.6
 - name: mozilla/sops
   newTag: v3.7.3-alpine
 - name: google/cloud-sdk
