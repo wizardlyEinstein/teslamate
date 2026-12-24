@@ -6,13 +6,13 @@ images:
 - name: brchri/tesla-geogdo
   newTag: 2.3.3
 - name: postgres
-  newTag: 18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff 
+  newTag: 19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8 
 - name: quay.io/oauth2-proxy/oauth2-proxy
   newTag: v7.15.6
 - name: mozilla/sops
   newTag: v3.7.3-alpine
 - name: google/cloud-sdk
-  newTag: 594.0.1-alpine
+  newTag: 596.0.2-alpine
 
 namespace: teslamate 
 
